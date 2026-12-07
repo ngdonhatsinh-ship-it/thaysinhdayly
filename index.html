@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thầy Sinh dạy lý – Trợ lý Học tập Vật lí THPT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .prose p { margin-bottom: 0.6rem; }
+    .prose ul, .prose ol { margin-left: 1.25rem; margin-bottom: 0.6rem; }
+    .prose ul { list-style-type: disc; }
+    .prose ol { list-style-type: decimal; }
+    .prose strong { font-weight: 600; color: #1e293b; }
+    .prose code { background: #f1f5f9; padding: 0.1rem 0.3rem; border-radius: 0.25rem; font-size: 0.9em; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex overflow-hidden">
+
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#1e1b4b] text-slate-100 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="p-4 border-b border-indigo-900/70 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300 text-xl">
+          ⚛️
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-bold text-base leading-tight text-white">Thầy Sinh dạy lý</h1>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30">AI</span>
+          </div>
+          <p class="text-[11px] text-indigo-300">Trợ lý Vật lí • Kết nối tri thức</p>
+        </div>
+      </div>
+      <button class="lg:hidden text-indigo-300 hover:text-white" onclick="toggleSidebar()">✕</button>
+    </div>
+
+    <!-- Controls -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-5">
+      <!-- Grade -->
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300 mb-2">1. Chọn khối lớp</p>
+        <div class="grid grid-cols-3 gap-1.5 bg-indigo-950/60 p-1 rounded-xl">
+          <button onclick="setGrade('10')" id="grade-10" class="grade-btn py-1.5 text-xs font-medium rounded-lg transition">Vật lí 10</button>
+          <button onclick="setGrade('11')" id="grade-11" class="grade-btn py-1.5 text-xs font-medium rounded-lg transition">Vật lí 11</button>
+          <button onclick="setGrade('12')" id="grade-12" class="grade-btn py-1.5 text-xs font-medium rounded-lg transition">Vật lí 12</button>
+        </div>
+      </div>
+
+      <!-- Mode -->
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300 mb-2">2. Chế độ học tập</p>
+        <div class="space-y-1.5">
+          <button onclick="setMode('socratic')" id="mode-socratic" class="mode-btn w-full text-left p-2.5 rounded-xl border transition">
+            <div class="font-medium text-xs text-white flex items-center gap-1.5">🧭 Gợi mở Socratic</div>
+            <div class="text-[11px] text-indigo-300 mt-0.5">Dẫn dắt từng bước, rèn tư duy tự giải</div>
+          </button>
+          <button onclick="setMode('detailed')" id="mode-detailed" class="mode-btn w-full text-left p-2.5 rounded-xl border transition">
+            <div class="font-medium text-xs text-white flex items-center gap-1.5">📘 Giải thích chi tiết</div>
+            <div class="text-[11px] text-indigo-300 mt-0.5">Tóm tắt → Công thức KNTT → Lời giải</div>
+          </button>
+          <button onclick="setMode('quiz')" id="mode-quiz" class="mode-btn w-full text-left p-2.5 rounded-xl border transition">
+            <div class="font-medium text-xs text-white flex items-center gap-1.5">🎯 Luyện trắc nghiệm</div>
+            <div class="text-[11px] text-indigo-300 mt-0.5">Nhiều lựa chọn, Đúng/Sai & Trả lời ngắn</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Topics -->
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300 mb-2">3. Chủ đề gợi ý nhanh</p>
+        <div id="topicList" class="space-y-1.5"></div>
+      </div>
+    </div>
+
+    <!-- New Chat -->
+    <div class="p-3 border-t border-indigo-900/70">
+      <button onclick="resetChat()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+        <span>+</span> Cuộc trò chuyện mới
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col min-w-0 bg-slate-50">
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 text-slate-600" onclick="toggleSidebar()">☰</button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base truncate">Thầy Sinh dạy lý</h2>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Kết nối tri thức</span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">Trợ lý Học tập Vật lí THPT • Chương trình GDPT 2018</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="badgeGrade" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Vật lí 12</span>
+        <span id="badgeMode" class="hidden sm:inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Gợi mở Socratic</span>
+      </div>
+    </header>
+
+    <!-- Chat Area -->
+    <div id="chatContainer" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+      <!-- Welcome Card -->
+      <div id="welcomeCard" class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex items-start gap-3 mb-3">
+          <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl shrink-0">⚛️</div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-bold text-slate-900 text-base sm:text-lg">Chào em! Đây là trợ lý học tập của Thầy Sinh dạy lý 👋</h3>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Kết nối tri thức</span>
+            </div>
+            <p class="text-xs text-indigo-600 font-medium mt-0.5">Đồng hành cùng học sinh học tốt Vật lí THPT • Chương trình GDPT 2018</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+          Hôm nay em muốn ôn tập chuyên đề nào trong bộ sách <strong>Kết nối tri thức với cuộc sống</strong>? Mình sẽ giúp em hiểu sâu bản chất Vật lí, rèn kỹ năng giải bài tập chuẩn hệ đơn vị SI và luyện đề trắc nghiệm mới thật hiệu quả.
+        </p>
+        <div class="grid sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-semibold text-slate-800 mb-1">1. Chọn Khối & Chế độ</div>
+            <p class="text-slate-500">Chọn lớp 10, 11, 12 và chế độ <em>Gợi mở Socratic</em>, <em>Chi tiết</em> hoặc <em>Trắc nghiệm</em> ở thanh bên.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-semibold text-slate-800 mb-1">2. Gửi ảnh đề bài</div>
+            <p class="text-slate-500">Nhấn biểu tượng hình ảnh (hoặc dán ảnh Ctrl+V) để gửi đề bài, đồ thị hoặc bài làm viết tay.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-semibold text-slate-800 mb-1">3. Chọn chủ đề nhanh</div>
+            <p class="text-slate-500">Nhấn vào các chương gợi ý bên trái để bắt đầu ôn tập ngay theo đúng SGK Kết nối tri thức.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="bg-white border-t border-slate-200 p-3 sm:p-4">
+      <div class="max-w-3xl mx-auto">
+        <!-- Image Preview -->
+        <div id="imagePreviewWrap" class="hidden mb-2 flex items-center gap-2 bg-slate-100 p-2 rounded-xl w-fit">
+          <img id="imagePreview" class="h-14 w-14 object-cover rounded-lg border border-slate-300" />
+          <div class="text-xs text-slate-600 pr-1">Ảnh đề bài đã chọn</div>
+          <button onclick="clearImage()" class="text-slate-400 hover:text-rose-500 px-1.5 font-bold">✕</button>
+        </div>
+
+        <form id="chatForm" onsubmit="handleSend(event)" class="flex items-end gap-2 bg-slate-50 border border-slate-300 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100 rounded-2xl p-2 transition">
+          <label class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl cursor-pointer transition shrink-0" title="Tải ảnh đề bài">
+            🖼️
+            <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="handleImageFile(this.files[0])" />
+          </label>
+          <textarea
+            id="userInput"
+            rows="1"
+            placeholder="Nhập câu hỏi Vật lí hoặc dán/tải ảnh đề bài lên đây..."
+            class="flex-1 bg-transparent resize-none outline-none text-sm text-slate-800 py-2 max-h-36"
+            onkeydown="handleKeyDown(event)"
+          ></textarea>
+          <button type="submit" id="sendBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold text-sm transition shrink-0">
+            Gửi
+          </button>
+        </form>
+        <p class="text-[11px] text-center text-slate-400 mt-2">
+          Nhấn <strong>Enter</strong> để gửi, <strong>Shift + Enter</strong> để xuống dòng • Đồng hành cùng học sinh học tốt Vật lí – <strong class="text-indigo-600">Thầy Sinh dạy lý</strong>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const TOPICS = {
+      '10': [
+        { title: 'Động học (Vận tốc, Gia tốc, Đồ thị)', prompt: 'Hãy giúp em ôn tập trọng tâm chương Động học (Vật lí 10 - Kết nối tri thức).' },
+        { title: 'Động lực học (3 định luật Newton)', prompt: 'Hãy giúp em ôn tập 3 định luật Newton và các lực cơ học (Vật lí 10 - Kết nối tri thức).' },
+        { title: 'Năng lượng, Công & Công suất', prompt: 'Hãy giúp em ôn tập Công, Công suất, Động năng, Thế năng và Cơ năng (Vật lí 10 - Kết nối tri thức).' },
+        { title: 'Động lượng & Chuyển động tròn', prompt: 'Hãy giúp em ôn tập Động lượng và Chuyển động tròn đều (Vật lí 10 - Kết nối tri thức).' }
+      ],
+      '11': [
+        { title: 'Dao động điều hòa & Năng lượng', prompt: 'Hãy giúp em ôn tập chương Dao động (Vật lí 11 - Kết nối tri thức).' },
+        { title: 'Sóng cơ, Giao thoa & Sóng dừng', prompt: 'Hãy giúp em ôn tập chương Sóng (Vật lí 11 - Kết nối tri thức).' },
+        { title: 'Điện trường & Tụ điện', prompt: 'Hãy giúp em ôn tập chương Điện trường (Vật lí 11 - Kết nối tri thức).' },
+        { title: 'Dòng điện & Mạch điện', prompt: 'Hãy giúp em ôn tập chương Dòng điện, Mạch điện (Vật lí 11 - Kết nối tri thức).' }
+      ],
+      '12': [
+        { title: 'Vật lí nhiệt (Nội năng, Nhiệt chuyển thể)', prompt: 'Hãy giúp em ôn tập chương Vật lí nhiệt (Vật lí 12 - Kết nối tri thức).' },
+        { title: 'Khí lí tưởng (PT trạng thái, Áp suất)', prompt: 'Hãy giúp em ôn tập chương Khí lí tưởng (Vật lí 12 - Kết nối tri thức).' },
+        { title: 'Từ trường & Cảm ứng điện từ', prompt: 'Hãy giúp em ôn tập chương Từ trường và Cảm ứng điện từ (Vật lí 12 - Kết nối tri thức).' },
+        { title: 'Vật lí hạt nhân & Phóng xạ', prompt: 'Hãy giúp em ôn tập chương Vật lí hạt nhân (Vật lí 12 - Kết nối tri thức).' }
+      ]
+    };
+
+    const MODE_LABELS = {
+      socratic: 'Gợi mở Socratic',
+      detailed: 'Giải thích chi tiết',
+      quiz: 'Luyện trắc nghiệm'
+    };
+
+    let currentGrade = '12';
+    let currentMode = 'socratic';
+    let history = [];
+    let pendingImage = null; // { mimeType, data, dataUrl }
+    let isLoading = false;
+
+    function buildSystemInstruction() {
+      const modeRule = {
+        socratic: 'Chế độ GỢI MỞ SOCRATIC: Không đưa ngay đáp án cuối cùng. Hãy hỏi gợi mở từng bước ngắn gọn để học sinh tự nhận ra công thức, đổi đơn vị SI và tự tính toán. Luôn khích lệ học sinh.',
+        detailed: 'Chế độ GIẢI THÍCH CHI TIẾT: Trình bày rõ ràng theo 3 bước: (1) Tóm tắt & đổi đơn vị SI, (2) Công thức chuẩn theo SGK Kết nối tri thức, (3) Thay số & kết luận, kèm 1 lưu ý nhỏ tránh sai sót.',
+        quiz: 'Chế độ LUYỆN TRẮC NGHIỆM: Tạo câu hỏi bám sát cấu trúc đề thi THPT mới (Nhiều lựa chọn, Đúng/Sai hoặc Trả lời ngắn). Chờ học sinh trả lời rồi mới chấm và giải thích ngắn gọn.'
+      }[currentMode];
+
+      return `Bạn là Trợ lý Học tập Vật lí THPT của "Thầy Sinh dạy lý", đồng hành cùng học sinh lớp ${currentGrade} theo bộ sách giáo khoa "Kết nối tri thức với cuộc sống" (Chương trình GDPT 2018).
+Quy tắc bắt buộc:
+- Xưng hô thân thiện ("mình" - "em" hoặc "trợ lý" - "em"), giọng văn sư phạm, ngắn gọn, dễ hiểu.
+- Luôn dùng đúng ký hiệu, thuật ngữ của SGK Vật lí ${currentGrade} – Kết nối tri thức và chuẩn hệ đơn vị SI.
+- Mọi công thức toán/vật lí viết bằng LaTeX: dùng $...$ cho công thức trong dòng và $$...$$ cho công thức riêng dòng.
+- ${modeRule}`;
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.toggle('hidden');
+    }
+
+    function setGrade(grade) {
+      currentGrade = grade;
+      document.querySelectorAll('.grade-btn').forEach(btn => {
+        const active = btn.id === `grade-${grade}`;
+        btn.className = active
+          ? 'grade-btn py-1.5 text-xs font-semibold rounded-lg transition bg-indigo-500 text-white shadow'
+          : 'grade-btn py-1.5 text-xs font-medium rounded-lg transition text-indigo-300 hover:text-white';
+      });
+      document.getElementById('badgeGrade').textContent = `Vật lí ${grade}`;
+      renderTopics();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.id === `mode-${mode}`;
+        btn.className = active
+          ? 'mode-btn w-full text-left p-2.5 rounded-xl border transition bg-indigo-800/70 border-indigo-400/60'
+          : 'mode-btn w-full text-left p-2.5 rounded-xl border transition border-transparent hover:bg-indigo-900/50';
+      });
+      document.getElementById('badgeMode').textContent = MODE_LABELS[mode];
+    }
+
+    function renderTopics() {
+      const wrap = document.getElementById('topicList');
+      wrap.innerHTML = '';
+      TOPICS[currentGrade].forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left px-3 py-2 rounded-xl text-xs text-indigo-200 hover:text-white hover:bg-indigo-900/60 transition flex items-center justify-between gap-2';
+        btn.innerHTML = `<span class="truncate">${t.title}</span><span class="text-indigo-400">›</span>`;
+        btn.onclick = () => {
+          document.getElementById('userInput').value = t.prompt;
+          if (window.innerWidth < 1024) toggleSidebar();
+          handleSend(new Event('submit'));
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function resetChat() {
+      history = [];
+      clearImage();
+      const container = document.getElementById('chatContainer');
+      const welcome = document.getElementById('welcomeCard');
+      container.innerHTML = '';
+      container.appendChild(welcome);
+      welcome.classList.remove('hidden');
+    }
+
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const base64 = dataUrl.split(',')[1];
+        pendingImage = { mimeType: file.type, data: base64, dataUrl };
+        document.getElementById('imagePreview').src = dataUrl;
+        document.getElementById('imagePreviewWrap').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      pendingImage = null;
+      document.getElementById('imageInput').value = '';
+      document.getElementById('imagePreviewWrap').classList.add('hidden');
+    }
+
+    document.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          handleImageFile(item.getAsFile());
+          break;
+        }
+      }
+    });
+
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSend(new Event('submit'));
+      }
+    }
+
+    function appendMessage(role, text, imageUrl = null) {
+      const container = document.getElementById('chatContainer');
+      const row = document.createElement('div');
+      row.className = `max-w-3xl mx-auto flex gap-3 ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+
+      if (role === 'user') {
+        const bubble = document.createElement('div');
+        bubble.className = 'bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm max-w-[85%] shadow-sm space-y-2';
+        if (imageUrl) {
+          const img = document.createElement('img');
+          img.src = imageUrl;
+          img.className = 'max-h-52 rounded-lg border border-indigo-400/50';
+          bubble.appendChild(img);
+        }
+        if (text) {
+          const p = document.createElement('div');
+          p.className = 'whitespace-pre-wrap';
+          p.textContent = text;
+          bubble.appendChild(p);
+        }
+        row.appendChild(bubble);
+      } else {
+        const avatar = document.createElement('div');
+        avatar.className = 'w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm shrink-0 mt-1';
+        avatar.textContent = '⚛️';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 text-sm max-w-[88%] shadow-sm prose';
+        bubble.innerHTML = marked.parse(text);
+        renderMathInElement(bubble, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+      }
+
+      container.appendChild(row);
+      container.scrollTop = container.scrollHeight;
+      return row;
+    }
+
+    async function handleSend(e) {
+      e.preventDefault();
+      if (isLoading) return;
+
+      const inputEl = document.getElementById('userInput');
+      const text = inputEl.value.trim();
+      if (!text && !pendingImage) return;
+
+      const imgToSend = pendingImage;
+      inputEl.value = '';
+      clearImage();
+
+      appendMessage('user', text || 'Hãy xem giúp em hình ảnh đề bài này.', imgToSend?.dataUrl);
+
+      const userParts = [];
+      if (text) userParts.push({ text });
+      if (imgToSend) {
+        userParts.push({ inline_data: { mime_type: imgToSend.mimeType, data: imgToSend.data } });
+      }
+      history.push({ role: 'user', parts: userParts });
+
+      isLoading = true;
+      document.getElementById('sendBtn').disabled = true;
+      const loadingRow = appendMessage('model', '_Đang suy nghĩ câu trả lời..._');
+
+      try {
+        const res = await fetch('/.netlify/functions/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: buildSystemInstruction() }] },
+            contents: history
+          })
+        });
+
+        const data = await res.json();
+        loadingRow.remove();
+
+        if (!res.ok || data.error) {
+          const msg = data.error?.message || data.error || 'Không thể kết nối đến máy chủ.';
+          appendMessage('model', `Xin lỗi em, hiện tại kết nối đến Trợ lý đang gặp trục trặc nhỏ (${msg}). Em hãy thử gửi lại sau vài giây nhé!`);
+          history.pop();
+        } else {
+          const reply = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || 'Mình chưa nhận được phản hồi, em thử hỏi lại nhé!';
+          history.push({ role: 'model', parts: [{ text: reply }] });
+          appendMessage('model', reply);
+        }
+      } catch (err) {
+        loadingRow.remove();
+        appendMessage('model', `Xin lỗi em, có lỗi kết nối mạng (${err.message}). Em kiểm tra lại mạng và thử lại nhé!`);
+        history.pop();
+      } finally {
+        isLoading = false;
+        document.getElementById('sendBtn').disabled = false;
+      }
+    }
+
+    // Init
+    setGrade('12');
+    setMode('socratic');
+  </script>
+</body>
+</html>
