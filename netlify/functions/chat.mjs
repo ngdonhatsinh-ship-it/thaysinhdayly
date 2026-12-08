@@ -1,4 +1,4 @@
- export default async (req) => {
+export default async (req) => {
   if (req.method !== "POST") {
     return new Response("Method Not Allowed", { status: 405 });
   }
@@ -16,44 +16,37 @@
 
   try {
     const body = await req.json();
-    const v1Body = { ...body };
-    if (v1Body.system_instruction && !v1Body.systemInstruction) {
-      v1Body.systemInstruction = v1Body.system_instruction;
-      delete v1Body.system_instruction;
-    }
+    const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+    let lastStatus = 500;
+    let lastError = "Lỗi không xác định";
 
-    const attempts = [
-      {
-        url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-        payload: body,
-      },
-      {
-        url: `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-        payload: v1Body,
-      },
-    ];
-
-    let lastResponse, lastData;
-    for (const attempt of attempts) {
-      lastResponse = await fetch(attempt.url, {
+    for (const model of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+      const response = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(attempt.payload),
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify(body),
       });
-      lastData = await lastResponse.json();
-      if (lastResponse.ok) {
-        return new Response(JSON.stringify(lastData), {
+
+      const data = await response.json();
+      if (response.ok) {
+        return new Response(JSON.stringify(data), {
           status: 200,
           headers: { "Content-Type": "application/json" },
         });
       }
+
+      lastStatus = response.status;
+      lastError = `[${model}] ${data?.error?.message || JSON.stringify(data)}`;
+      if (response.status !== 404 && response.status !== 429) break;
     }
 
-    const preview = `${apiKey.slice(0, 6)}... (dài ${apiKey.length} ký tự)`;
-    const errMsg = lastData?.error?.message || "Lỗi không xác định";
     return new Response(
-      JSON.stringify({ error: `${errMsg} | Mã Netlify đang lưu: ${preview}` }),
-      { status: lastResponse.status, headers: { "Content-Type": "application/json" } }
+      JSON.stringify({ error: lastError }),
+      { status: lastStatus, headers: { "Content-Type": "application/json" } }
     );
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), {
