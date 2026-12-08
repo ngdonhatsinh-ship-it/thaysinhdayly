@@ -3,36 +3,58 @@ export default async (req) => {
     return new Response("Method Not Allowed", { status: 405 });
   }
 
-  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
-  if (!apiKey) {
+  const rawEnv = (process.env.GEMINI_API_KEY || "").trim();
+  if (!rawEnv) {
     return new Response(
-      JSON.stringify({ error: "Chưa cấu hình GEMINI_API_KEY trên Netlify." }),
+      JSON.stringify({ error: "Chưa có GEMINI_API_KEY trên Netlify." }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }
 
+  const match = rawEnv.match(/(AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z._-]{30,})/);
+  const apiKey = match ? match[1] : rawEnv;
+
   try {
     const body = await req.json();
-    if (body.system_instruction && !body.systemInstruction) {
-      body.systemInstruction = body.system_instruction;
-      delete body.system_instruction;
+    const v1Body = { ...body };
+    if (v1Body.system_instruction && !v1Body.systemInstruction) {
+      v1Body.systemInstruction = v1Body.system_instruction;
+      delete v1Body.system_instruction;
     }
 
-    const endpoint = apiKey.startsWith("AQ.")
-      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${apiKey}`
-      : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const attempts = [
+      {
+        url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        payload: body,
+      },
+      {
+        url: `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        payload: v1Body,
+      },
+    ];
 
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    let lastResponse, lastData;
+    for (const attempt of attempts) {
+      lastResponse = await fetch(attempt.url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(attempt.payload),
+      });
+      lastData = await lastResponse.json();
+      if (lastResponse.ok) {
+        return new Response(JSON.stringify(lastData), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
 
-    const data = await response.json();
-    return new Response(JSON.stringify(data), {
-      status: response.status,
-      headers: { "Content-Type": "application/json" },
-    });
+    const preview = `${apiKey.slice(0, 6)}... (dài ${apiKey.length} ký tự)`;
+    const errMsg = lastData?.error?.message || "Lỗi không xác định";
+    return new Response(
+      JSON.stringify({ error: `${errMsg} | Mã Netlify đang lưu: ${preview}` }),
+      { status: lastResponse.status, headers: { "Content-Type": "application/json" } }
+    );
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), {
       status: 500,
