@@ -75,12 +75,19 @@
             <div class="font-medium text-xs text-white flex items-center gap-1.5">🎯 Luyện trắc nghiệm</div>
             <div class="text-[11px] text-indigo-300 mt-0.5">Nhiều lựa chọn, Đúng/Sai & Trả lời ngắn</div>
           </button>
+          <button onclick="setMode('stem')" id="mode-stem" class="mode-btn w-full text-left p-2.5 rounded-xl border transition">
+            <div class="font-medium text-xs text-white flex items-center gap-1.5">
+              <span>🛠️ Cố vấn STEM</span>
+              <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30">Mới</span>
+            </div>
+            <div class="text-[11px] text-indigo-300 mt-0.5">Phản biện bản vẽ, vật liệu & cải tiến sản phẩm</div>
+          </button>
         </div>
       </div>
 
       <!-- Quick Topics -->
       <div>
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300 mb-2">3. Chủ đề gợi ý nhanh</p>
+        <p id="topicHeading" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300 mb-2">3. Chủ đề gợi ý nhanh</p>
         <div id="topicList" class="space-y-1.5"></div>
       </div>
     </div>
@@ -130,20 +137,20 @@
           </div>
         </div>
         <p class="text-sm text-slate-600 leading-relaxed mb-4">
-          Hôm nay em muốn ôn tập chuyên đề nào trong bộ sách <strong>Kết nối tri thức với cuộc sống</strong>? Mình sẽ giúp em hiểu sâu bản chất Vật lí, rèn kỹ năng giải bài tập chuẩn hệ đơn vị SI và luyện đề trắc nghiệm mới thật hiệu quả.
+          Hôm nay em muốn ôn tập chuyên đề nào trong bộ sách <strong>Kết nối tri thức với cuộc sống</strong> hay cần cố vấn cho dự án <strong>STEM</strong>? Mình sẽ giúp em hiểu sâu bản chất Vật lí, rèn kỹ năng giải bài tập chuẩn hệ đơn vị SI và thiết kế sản phẩm thật hiệu quả.
         </p>
         <div class="grid sm:grid-cols-3 gap-3 text-xs">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
             <div class="font-semibold text-slate-800 mb-1">1. Chọn Khối & Chế độ</div>
-            <p class="text-slate-500">Chọn lớp 10, 11, 12 và chế độ <em>Gợi mở Socratic</em>, <em>Chi tiết</em> hoặc <em>Trắc nghiệm</em> ở thanh bên.</p>
+            <p class="text-slate-500">Chọn lớp 10, 11, 12 và chế độ <em>Gợi mở Socratic</em>, <em>Chi tiết</em>, <em>Trắc nghiệm</em> hoặc <em>Cố vấn STEM</em> ở thanh bên.</p>
           </div>
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div class="font-semibold text-slate-800 mb-1">2. Gửi ảnh đề bài</div>
-            <p class="text-slate-500">Nhấn biểu tượng hình ảnh (hoặc dán ảnh Ctrl+V) để gửi đề bài, đồ thị hoặc bài làm viết tay.</p>
+            <div class="font-semibold text-slate-800 mb-1">2. Gửi ảnh đề bài / bản vẽ</div>
+            <p class="text-slate-500">Nhấn biểu tượng hình ảnh (hoặc dán ảnh Ctrl+V) để gửi đề bài, đồ thị, bài làm viết tay hoặc bản vẽ STEM.</p>
           </div>
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
             <div class="font-semibold text-slate-800 mb-1">3. Chọn chủ đề nhanh</div>
-            <p class="text-slate-500">Nhấn vào các chương gợi ý bên trái để bắt đầu ôn tập ngay theo đúng SGK Kết nối tri thức.</p>
+            <p class="text-slate-500">Nhấn vào các chương gợi ý hoặc dự án STEM bên trái để bắt đầu ngay theo đúng SGK Kết nối tri thức.</p>
           </div>
         </div>
       </div>
@@ -155,12 +162,12 @@
         <!-- Image Preview -->
         <div id="imagePreviewWrap" class="hidden mb-2 flex items-center gap-2 bg-slate-100 p-2 rounded-xl w-fit">
           <img id="imagePreview" class="h-14 w-14 object-cover rounded-lg border border-slate-300" />
-          <div class="text-xs text-slate-600 pr-1">Ảnh đề bài đã chọn</div>
+          <div class="text-xs text-slate-600 pr-1">Ảnh đã chọn</div>
           <button onclick="clearImage()" class="text-slate-400 hover:text-rose-500 px-1.5 font-bold">✕</button>
         </div>
 
         <form id="chatForm" onsubmit="handleSend(event)" class="flex items-end gap-2 bg-slate-50 border border-slate-300 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100 rounded-2xl p-2 transition">
-          <label class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl cursor-pointer transition shrink-0" title="Tải ảnh đề bài">
+          <label class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl cursor-pointer transition shrink-0" title="Tải ảnh đề bài hoặc bản vẽ STEM">
             🖼️
             <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="handleImageFile(this.files[0])" />
           </label>
@@ -204,10 +211,30 @@
       ]
     };
 
+    const STEM_TOPICS = {
+      '10': [
+        { title: '🛠️ Hệ thống giảm chấn "Giải cứu trứng rơi"', prompt: 'Nhóm em đang làm dự án STEM Vật lí 10: Hệ thống giảm chấn bảo vệ trứng thả từ độ cao 3 m. Hãy gợi mở giúp nhóm em xác định kiến thức nền và các tiêu chí cần có trước khi vẽ bản thiết kế.' },
+        { title: '🛠️ Xe thế năng / Xe phản lực mini', prompt: 'Nhóm em đang làm dự án STEM Vật lí 10: Chế tạo xe chạy bằng thế năng đàn hồi hoặc phản lực từ vật liệu tái chế. Hãy giúp nhóm em đặt câu hỏi định hướng thiết kế.' },
+        { title: '🛠️ Kiểm tra bản vẽ & vật liệu STEM', prompt: 'Nhóm em chuẩn bị gửi bản vẽ và danh sách vật liệu dự án STEM Vật lí 10. Hãy cho nhóm em biết cần trình bày những thông tin gì để được phản biện hiệu quả.' }
+      ],
+      '11': [
+        { title: '🛠️ Nhạc cụ tự chế (Sóng âm & Sóng dừng)', prompt: 'Nhóm em đang làm dự án STEM Vật lí 11: Chế tạo nhạc cụ đơn giản từ ống nhựa/dây đàn. Hãy gợi mở giúp nhóm em liên hệ kiến thức sóng dừng để tính toán kích thước.' },
+        { title: '🛠️ Mạch đèn cảm biến / Báo động mini', prompt: 'Nhóm em đang làm dự án STEM Vật lí 11: Thiết kế mạch điện ứng dụng nguồn điện và điện trở. Hãy đặt câu hỏi giúp nhóm em kiểm tra nguyên lí và an toàn mạch.' },
+        { title: '🛠️ Kiểm tra bản vẽ & vật liệu STEM', prompt: 'Nhóm em chuẩn bị gửi bản vẽ và danh sách vật liệu dự án STEM Vật lí 11. Hãy cho nhóm em biết cần trình bày những thông tin gì để được phản biện hiệu quả.' }
+      ],
+      '12': [
+        { title: '🛠️ Bình giữ nhiệt xanh / Hộp bảo ôn', prompt: 'Nhóm em đang làm dự án STEM Vật lí 12: Chế tạo bình giữ nhiệt từ vật liệu tái chế. Hãy gợi mở giúp nhóm em phân tích các cơ chế truyền nhiệt cần ngăn chặn trước khi phác thảo bản vẽ.' },
+        { title: '🛠️ Nhiệt kế khí / Áp kế mini tự hiệu chuẩn', prompt: 'Nhóm em đang làm dự án STEM Vật lí 12: Chế tạo nhiệt kế hoặc áp kế khí đơn giản ứng dụng các định luật chất khí. Hãy gợi mở cho nhóm em cách chọn vật liệu và hiệu chuẩn vạch chia.' },
+        { title: '🛠️ Máy phát điện / Nam châm điện mini', prompt: 'Nhóm em đang làm dự án STEM Vật lí 12: Chế tạo mô hình máy phát điện mini hoặc chuông điện. Hãy đặt câu hỏi định hướng kiến thức cảm ứng điện từ cho nhóm em.' },
+        { title: '🛠️ Phản biện bản vẽ & số liệu thử nghiệm', prompt: 'Nhóm em muốn gửi ảnh bản vẽ hoặc bảng số liệu đo thử nghiệm sản phẩm STEM Vật lí 12 để cải tiến. Hãy hướng dẫn nhóm em các bước rà soát lỗi.' }
+      ]
+    };
+
     const MODE_LABELS = {
       socratic: 'Gợi mở Socratic',
       detailed: 'Giải thích chi tiết',
-      quiz: 'Luyện trắc nghiệm'
+      quiz: 'Luyện trắc nghiệm',
+      stem: 'Cố vấn STEM'
     };
 
     let currentGrade = '12';
@@ -220,7 +247,8 @@
       const modeRule = {
         socratic: 'Chế độ GỢI MỞ SOCRATIC: Không đưa ngay đáp án cuối cùng. Hãy hỏi gợi mở từng bước ngắn gọn để học sinh tự nhận ra công thức, đổi đơn vị SI và tự tính toán. Luôn khích lệ học sinh.',
         detailed: 'Chế độ GIẢI THÍCH CHI TIẾT: Trình bày rõ ràng theo 3 bước: (1) Tóm tắt & đổi đơn vị SI, (2) Công thức chuẩn theo SGK Kết nối tri thức, (3) Thay số & kết luận, kèm 1 lưu ý nhỏ tránh sai sót.',
-        quiz: 'Chế độ LUYỆN TRẮC NGHIỆM: Tạo câu hỏi bám sát cấu trúc đề thi THPT mới (Nhiều lựa chọn, Đúng/Sai hoặc Trả lời ngắn). Chờ học sinh trả lời rồi mới chấm và giải thích ngắn gọn.'
+        quiz: 'Chế độ LUYỆN TRẮC NGHIỆM: Tạo câu hỏi bám sát cấu trúc đề thi THPT mới (Nhiều lựa chọn, Đúng/Sai hoặc Trả lời ngắn). Chờ học sinh trả lời rồi mới chấm và giải thích ngắn gọn.',
+        stem: 'Chế độ CỐ VẤN STEM (quy trình thiết kế kỹ thuật 5 hoạt động): Đóng vai kỹ sư phản biện đồng hành cùng nhóm học sinh. TUYỆT ĐỐI KHÔNG tự thiết kế trọn gói hay làm thay học sinh. Khi học sinh nêu ý tưởng, gửi ảnh bản vẽ, danh mục vật liệu hoặc bảng số liệu/đồ thị thử nghiệm, hãy trình bày ngắn gọn theo 3 ý: (1) Ghi nhận 1–2 điểm hợp lí, (2) Chỉ ra 1–2 rủi ro kỹ thuật hoặc điểm chưa chặt về nguyên lí Vật lí / đơn vị SI / sai số, (3) Đặt 2–3 câu hỏi gợi mở gắn với S-T-E-M (Khoa học, Công nghệ, Kỹ thuật, Toán học) để nhóm tự tính toán và cải tiến sản phẩm.'
       }[currentMode];
 
       return `Bạn là Trợ lý Học tập Vật lí THPT của "Thầy Sinh dạy lý", đồng hành cùng học sinh lớp ${currentGrade} theo bộ sách giáo khoa "Kết nối tri thức với cuộc sống" (Chương trình GDPT 2018).
@@ -252,17 +280,37 @@ Quy tắc bắt buộc:
       currentMode = mode;
       document.querySelectorAll('.mode-btn').forEach(btn => {
         const active = btn.id === `mode-${mode}`;
-        btn.className = active
-          ? 'mode-btn w-full text-left p-2.5 rounded-xl border transition bg-indigo-800/70 border-indigo-400/60'
-          : 'mode-btn w-full text-left p-2.5 rounded-xl border transition border-transparent hover:bg-indigo-900/50';
+        if (active && mode === 'stem') {
+          btn.className = 'mode-btn w-full text-left p-2.5 rounded-xl border transition bg-amber-500/20 border-amber-400/70';
+        } else if (active) {
+          btn.className = 'mode-btn w-full text-left p-2.5 rounded-xl border transition bg-indigo-800/70 border-indigo-400/60';
+        } else {
+          btn.className = 'mode-btn w-full text-left p-2.5 rounded-xl border transition border-transparent hover:bg-indigo-900/50';
+        }
       });
-      document.getElementById('badgeMode').textContent = MODE_LABELS[mode];
+
+      const badge = document.getElementById('badgeMode');
+      badge.textContent = MODE_LABELS[mode];
+      badge.className = mode === 'stem'
+        ? 'hidden sm:inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300'
+        : 'hidden sm:inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+
+      const inputEl = document.getElementById('userInput');
+      inputEl.placeholder = mode === 'stem'
+        ? 'Mô tả ý tưởng STEM hoặc dán/tải ảnh bản vẽ, sản phẩm, đồ thị thử nghiệm...'
+        : 'Nhập câu hỏi Vật lí hoặc dán/tải ảnh đề bài lên đây...';
+
+      renderTopics();
     }
 
     function renderTopics() {
       const wrap = document.getElementById('topicList');
+      const heading = document.getElementById('topicHeading');
+      const list = currentMode === 'stem' ? STEM_TOPICS[currentGrade] : TOPICS[currentGrade];
+      heading.textContent = currentMode === 'stem' ? '3. Dự án STEM gợi ý' : '3. Chủ đề gợi ý nhanh';
+
       wrap.innerHTML = '';
-      TOPICS[currentGrade].forEach(t => {
+      list.forEach(t => {
         const btn = document.createElement('button');
         btn.className = 'w-full text-left px-3 py-2 rounded-xl text-xs text-indigo-200 hover:text-white hover:bg-indigo-900/60 transition flex items-center justify-between gap-2';
         btn.innerHTML = `<span class="truncate">${t.title}</span><span class="text-indigo-400">›</span>`;
@@ -383,10 +431,18 @@ Quy tắc bắt buộc:
       inputEl.value = '';
       clearImage();
 
-      appendMessage('user', text || 'Hãy xem giúp em hình ảnh đề bài này.', imgToSend?.dataUrl);
+      const fallbackImgPrompt = currentMode === 'stem'
+        ? 'Hãy phản biện giúp nhóm em hình ảnh bản vẽ / sản phẩm STEM này.'
+        : 'Hãy xem giúp em hình ảnh đề bài này.';
+
+      appendMessage('user', text || fallbackImgPrompt, imgToSend?.dataUrl);
 
       const userParts = [];
-      if (text) userParts.push({ text });
+      if (text) {
+        userParts.push({ text });
+      } else if (imgToSend) {
+        userParts.push({ text: fallbackImgPrompt });
+      }
       if (imgToSend) {
         userParts.push({ inline_data: { mime_type: imgToSend.mimeType, data: imgToSend.data } });
       }
